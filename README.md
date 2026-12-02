@@ -48,6 +48,29 @@ gives the same bytes. It exits with status 2 for wrong arguments and 1 for
 input it cannot read or refuses. From a checkout, run it as
 `cargo run --locked -- component ...`.
 
+### Post-quantum migration evidence
+
+Use the `ic` binary from the build under review to record its available
+algorithms, hardness assumptions, control mappings and software bill of
+materials together.
+
+```sh
+ic ontology list --available --json > algorithms.json
+ic ontology assumptions --json > assumptions.json
+ic ontology controls --json > controls.json
+ic sbom > sbom.cdx.json
+ironevidence component --ironcrypto controls.json --last-modified 2026-12-02T00:00:00Z --output ironcrypto.json
+```
+
+Retain the original JSON exports with the OSCAL document. Record the source
+revision, build configuration and snapshot time so the evidence can be
+reproduced. Keep the deployed algorithms, affected systems, owners and
+migration priorities in the system's inventory. The build exports say
+which algorithms are available and what the library contributes to controls
+such as SC-8(1) and CM-3(6). The original exports carry algorithm identifiers
+and assumption relationships alongside the OSCAL control statements.
+[NSA transition guidance](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/)
+
 ## Other projects' mappings
 
 Every other project states its mappings in one JSON file of schema

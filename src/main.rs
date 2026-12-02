@@ -367,12 +367,15 @@ mod tests {
     use super::*;
 
     const EXPORT: &str = include_str!("../tests/data/ironcrypto-controls-0.2.23.json");
+    const MIGRATION_EXPORT: &str =
+        include_str!("../tests/data/ironcrypto-pqc-controls-bdf608d.json");
     const EXAMPLE: &str = include_str!("../tests/data/example-controls.json");
 
     fn call(args: &[&str]) -> Result<String, Failure> {
         let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
         run(&args, &|path| match path {
             "controls.json" => Ok(EXPORT.to_string()),
+            "migration-controls.json" => Ok(MIGRATION_EXPORT.to_string()),
             "example.json" | "again.json" => Ok(EXAMPLE.to_string()),
             "validated.json" => {
                 Ok(EXPORT.replacen("\"fipsValidated\":false", "\"fipsValidated\":true", 1))
@@ -458,6 +461,50 @@ mod tests {
             .collect();
         // SP 800-53, then CMMC: none implemented.
         assert_eq!(counts, [[12, 0, 8, 2, 2], [7, 0, 5, 1, 1]]);
+    }
+
+    #[test]
+    fn migration_evidence_preserves_the_control_scope_and_validation_gap() {
+        let text = call(&[
+            "component",
+            "--ironcrypto",
+            "migration-controls.json",
+            "--framework",
+            "sp800-53",
+            "--last-modified",
+            "2026-12-02T00:00:00Z",
+        ])
+        .unwrap();
+        let json = ic_json::parse(&text).unwrap();
+        let components = json
+            .get("component-definition")
+            .and_then(|d| d.get("components"))
+            .and_then(Json::as_array)
+            .unwrap();
+        let catalogs =
+            components[0].get("control-implementations").and_then(Json::as_array).unwrap();
+        let requirements =
+            catalogs[0].get("implemented-requirements").and_then(Json::as_array).unwrap();
+        for (id, status, description) in [
+            ("cm-3.6", "partial", "ic_fips::disable_assumption"),
+            ("sc-8.1", "partial", "has no CMVP certificate"),
+            ("sc-13", "not-implemented", "validation"),
+        ] {
+            let requirement = requirements
+                .iter()
+                .find(|r| r.get("control-id").and_then(Json::as_str) == Some(id))
+                .unwrap();
+            let props = requirement.get("props").and_then(Json::as_array).unwrap();
+            assert_eq!(props[0].get("value").and_then(Json::as_str), Some(status));
+            assert!(
+                requirement
+                    .get("description")
+                    .and_then(Json::as_str)
+                    .unwrap()
+                    .contains(description),
+                "{id} must preserve {description}"
+            );
+        }
     }
 
     #[test]

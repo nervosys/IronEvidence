@@ -5,6 +5,11 @@
 (schema `ironcrypto-controls/1`). It is IronCrypto's statement about itself at
 that version, kept here as a fixture; it is not maintained in this repository.
 
+`ironcrypto-pqc-controls-bdf608d.json` contains SC-8(1), SC-13 and CM-3(6)
+from `ic ontology controls --framework sp800-53 --json` at IronCrypto commit
+`bdf608d`. It retains the export's schema, version and validation flag and
+the original three control records.
+
 `ipg-controls-0.2.0.json` is IronPrivacyGuard's `docs/controls.json` at
 commit `6596848`, unmodified: IPG's statement about itself, kept here as a
 fixture and not maintained in this repository.
