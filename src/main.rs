@@ -367,8 +367,7 @@ mod tests {
     use super::*;
 
     const EXPORT: &str = include_str!("../tests/data/ironcrypto-controls-0.2.23.json");
-    const MIGRATION_EXPORT: &str =
-        include_str!("../tests/data/ironcrypto-pqc-controls-bdf608d.json");
+    const MIGRATION_EXPORT: &str = include_str!("../tests/data/ironcrypto-controls-0.4.0.json");
     const EXAMPLE: &str = include_str!("../tests/data/example-controls.json");
 
     fn call(args: &[&str]) -> Result<String, Failure> {
@@ -481,30 +480,78 @@ mod tests {
             .and_then(|d| d.get("components"))
             .and_then(Json::as_array)
             .unwrap();
-        let catalogs =
-            components[0].get("control-implementations").and_then(Json::as_array).unwrap();
-        let requirements =
-            catalogs[0].get("implemented-requirements").and_then(Json::as_array).unwrap();
-        for (id, status, description) in [
-            ("cm-3.6", "partial", "ic_fips::disable_assumption"),
-            ("sc-8.1", "partial", "has no CMVP certificate"),
-            ("sc-13", "not-implemented", "validation"),
-        ] {
-            let requirement = requirements
+        let catalogs = components[0]
+            .get("control-implementations")
+            .and_then(Json::as_array)
+            .unwrap();
+        let requirements = catalogs[0]
+            .get("implemented-requirements")
+            .and_then(Json::as_array)
+            .unwrap();
+        let find = |id: &str| {
+            requirements
                 .iter()
                 .find(|r| r.get("control-id").and_then(Json::as_str) == Some(id))
-                .unwrap();
+        };
+        // The cryptographic-inventory controls IronCrypto maps. Each status is
+        // IronCrypto's, and the validation gap is kept in the text.
+        for (id, status, description) in [
+            ("sc-8.1", "partial", "no CMVP certificate"),
+            (
+                "sc-12",
+                "partial",
+                "validated cryptography, which IronCrypto is not",
+            ),
+            ("sc-13", "not-implemented", "no CMVP certificate"),
+            ("cm-3.6", "partial", "organization's work"),
+        ] {
+            let requirement = find(id).unwrap_or_else(|| panic!("{id} is mapped"));
             let props = requirement.get("props").and_then(Json::as_array).unwrap();
-            assert_eq!(props[0].get("value").and_then(Json::as_str), Some(status));
+            assert_eq!(
+                props[0].get("value").and_then(Json::as_str),
+                Some(status),
+                "{id}"
+            );
+            let text = requirement
+                .get("description")
+                .and_then(Json::as_str)
+                .unwrap();
             assert!(
-                requirement
-                    .get("description")
-                    .and_then(Json::as_str)
-                    .unwrap()
-                    .contains(description),
+                text.contains(description),
                 "{id} must preserve {description}"
             );
         }
+        // IronCrypto does not map CM-8, so no statement for it is invented.
+        assert!(find("cm-8").is_none());
+        // 0.4.0 has no runtime agility. The CM-3(6) statement says it arrives
+        // with the next IronCrypto release, and does not claim it.
+        let agility = find("cm-3.6").unwrap();
+        let text = agility.get("description").and_then(Json::as_str).unwrap();
+        assert!(
+            text.contains("available from the next IronCrypto release"),
+            "{text}"
+        );
+    }
+
+    #[test]
+    fn agility_note_is_dropped_once_the_export_itself_describes_agility() {
+        let export = MIGRATION_EXPORT.replacen(
+            "and a bill of materials.",
+            "and a bill of materials, plus ic_fips::disable_assumption.",
+            1,
+        );
+        assert_ne!(
+            export, MIGRATION_EXPORT,
+            "the fixture has the sentence edited"
+        );
+        let controls = Controls::from_json(&export).unwrap();
+        let component = controls.component(&["sp800-53"]).unwrap();
+        let cm = component.implementations[0]
+            .requirements
+            .iter()
+            .find(|r| r.control_id == "cm-3.6")
+            .unwrap();
+        assert!(!cm.description.contains("next IronCrypto release"));
     }
 
     #[test]

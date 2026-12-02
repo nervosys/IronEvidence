@@ -18,6 +18,11 @@
 use crate::{Component, ControlImplementation, Requirement, Status, uuid5};
 use ic_json::Json;
 
+/// Added by IronEvidence, not read from the export, to the CM-3(6) statement
+/// of an export that does not describe runtime agility. IronCrypto's release
+/// that adds `ic_fips::disable_assumption` has no version number yet.
+pub const AGILITY_NOTE: &str = "Runtime assumption agility (disabling a hardness assumption     without a rebuild) is not part of this IronCrypto release and is not claimed here; it is     available from the next IronCrypto release.";
+
 /// The export schema this module reads.
 pub const SCHEMA: &str = "ironcrypto-controls/1";
 
@@ -242,11 +247,22 @@ impl Controls {
                 Vec::new(),
             ),
         };
+        // Runtime assumption agility is not in IronCrypto 0.4.0. Where the
+        // export does not describe it, the CM-3(6) statement says when it
+        // arrives, so that no reader takes it as available.
+        let agility = if control.framework == "sp800-53"
+            && control.id == "CM-3(6)"
+            && !control.bearing.contains("disable_assumption")
+        {
+            format!(" {AGILITY_NOTE}")
+        } else {
+            String::new()
+        };
         Requirement {
             uuid: uuid5::id(&format!("ironcrypto/{}/{}", control.framework, control.id)),
             control_id: control_id(&control.framework, &control.id),
             status,
-            description: format!("{} {}", control.bearing, detail),
+            description: format!("{} {}{}", control.bearing, detail, agility),
             evidence,
         }
     }

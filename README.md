@@ -10,6 +10,10 @@ IronCrypto's control mappings and those of IronPrivacyGuard, IronKeys and
 IronSocketLayer. IronPKI has no mappings yet. Its output validates against
 NIST's OSCAL 1.1.2 component-definition JSON schema.
 
+The IronSecurity stack is IronCrypto, IronProof, IronEvidence, IronKeys, IronPKI,
+IronPrivacyGuard and IronSocketLayer. IronWall and IronFortress consume the
+stack; they are not members of it.
+
 ```text
 cargo install ironevidence --version 0.1.0 --locked
 ```
@@ -65,11 +69,40 @@ ironevidence component --ironcrypto controls.json --last-modified 2026-12-02T00:
 Retain the original JSON exports with the OSCAL document. Record the source
 revision, build configuration and snapshot time so the evidence can be
 reproduced. Keep the deployed algorithms, affected systems, owners and
-migration priorities in the system's inventory. The build exports say
-which algorithms are available and what the library contributes to controls
-such as SC-8(1) and CM-3(6). The original exports carry algorithm identifiers
-and assumption relationships alongside the OSCAL control statements.
-[NSA transition guidance](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/)
+migration priorities in the system's inventory: IronEvidence describes the
+library, not the system built on it.
+
+What the OSCAL document says about the cryptographic inventory, for IronCrypto
+0.4.0 (`tests/data/ironcrypto-controls-0.4.0.json` is that export):
+
+- SC-8(1), SC-12 and CM-3(6) are `partial`, and SC-13 is `not-implemented`.
+  Each keeps IronCrypto's own gap or reason. The gap in SC-8(1), SC-12 and
+  SC-13 is a validation gap: IronCrypto has no CMVP certificate, and the
+  control is not met in a federal system on the strength of its algorithms.
+  That gap is separate from the control status, which says only what the
+  library contributes.
+- CM-3(6) is the library's contribution to an inventory of cryptography: the
+  registry export and the CycloneDX bill of materials. IronCrypto does not
+  map CM-8, so IronEvidence writes no CM-8 statement. A system's inventory of
+  its own components is the operator's.
+- Runtime assumption agility (`ic_fips::disable_assumption`) is not in IronCrypto
+  0.4.0. IronEvidence adds a sentence to the CM-3(6) statement of any export
+  that does not describe it: agility is available from the next IronCrypto
+  release. The sentence is not in the export and is dropped once an export
+  describes the feature itself.
+
+The NSA press release of 2026-12-02,
+["NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security Systems"](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/),
+tells National Security System owners, operators and vendors to "inventory
+cryptographic dependencies, including public-key algorithms, digital
+signatures, and firmware validation mechanisms". This output is not that
+inventory and does not show that any system meets the release. The companion
+NSA Cybersecurity Advisory, "Immediate Actions to Push Toward Post-Quantum",
+is not mapped here.
+
+<!-- TODO(advisory-csa): map the specific actions of the NSA Cybersecurity
+Advisory "Immediate Actions to Push Toward Post-Quantum" (2026-12-01) once the
+owner supplies the PDF. Nothing is attributed to it until then. -->
 
 ## Other projects' mappings
 
