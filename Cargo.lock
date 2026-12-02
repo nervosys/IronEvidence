@@ -4,9 +4,9 @@ version = 4
 
 [[package]]
 name = "ic-json"
-version = "0.3.2"
+version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e9c907e025e2854726462eadb908eb7de157b1b577d3fcf8bcc63a79392c65ab"
+checksum = "ffb80c672a838414c8329ff745aabb932f9a688f513bc6a4356bf96a979ed781"
 
 [[package]]
 name = "ironevidence"

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Moved the `ic-json` requirement to IronCrypto 0.4.0 (`>=0.4.0, <0.5`). The
+  JSON reader's interface is unchanged; build, clippy and tests pass.
+- The CM-3(6) statement of an IronCrypto export that does not describe runtime
+  assumption agility says it is available from the next IronCrypto release.
+- Tested against the unmodified IronCrypto 0.4.0 controls export.
+
 ## 0.1.0 — 2026-10-17
 
 The first published release.
