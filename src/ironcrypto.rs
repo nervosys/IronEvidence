@@ -21,7 +21,7 @@ use ic_json::Json;
 /// Added by IronEvidence, not read from the export, to the CM-3(6) statement
 /// of an export that does not describe runtime agility. IronCrypto's release
 /// that adds `ic_fips::disable_assumption` has no version number yet.
-pub const AGILITY_NOTE: &str = "Runtime assumption agility (disabling a hardness assumption     without a rebuild) is not part of this IronCrypto release and is not claimed here; it is     available from the next IronCrypto release.";
+pub const AGILITY_NOTE: &str = "Runtime assumption agility (disabling a hardness assumption without a rebuild) is not part of this IronCrypto release and is not claimed here; it is available from the next IronCrypto release.";
 
 /// The export schema this module reads.
 pub const SCHEMA: &str = "ironcrypto-controls/1";
