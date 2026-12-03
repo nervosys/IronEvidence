@@ -93,9 +93,9 @@ What the OSCAL document says about the cryptographic inventory, for IronCrypto
 
 The NSA press release of 2026-12-02,
 ["NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security Systems"](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/),
-tells National Security System owners, operators and vendors to "inventory
-cryptographic dependencies, including public-key algorithms, digital
-signatures, and firmware validation mechanisms". This output is not that
+tells organizations to "Inventory cryptographic dependencies, including
+public-key algorithms, digital signatures, and firmware validation
+mechanisms". This output is not that
 inventory and does not show that any system meets the release. The companion
 NSA Cybersecurity Advisory, "Immediate Actions to Push Toward Post-Quantum",
 is not mapped here.
